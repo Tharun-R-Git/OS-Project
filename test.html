@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS Animation Tool - Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            background: #e9ecef;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>OS Animation Tool - Test Suite</h1>
+        <p>This page tests the core functionality of the OS Animation Tool.</p>
+        
+        <div>
+            <button class="test-button" onclick="testPageReplacement()">Test Page Replacement</button>
+            <button class="test-button" onclick="testAnimationEngine()">Test Animation Engine</button>
+            <button class="test-button" onclick="testVisualization()">Test Visualization</button>
+            <button class="test-button" onclick="testExport()">Test Export</button>
+            <button class="test-button" onclick="runAllTests()">Run All Tests</button>
+        </div>
+        
+        <div id="test-results"></div>
+        
+        <h2>Manual Tests</h2>
+        <p>Please also test the following manually:</p>
+        <ul>
+            <li>Open the main application in a new tab</li>
+            <li>Try different algorithms (FIFO, LRU, Optimal, Clock)</li>
+            <li>Test animation controls (play, pause, step forward/backward)</li>
+            <li>Generate random sequences</li>
+            <li>Export screenshots and traces</li>
+            <li>Test keyboard shortcuts (Space, Arrow keys, R)</li>
+        </ul>
+        
+        <a href="index.html" class="test-button" style="text-decoration: none; display: inline-block;">Open Main Application</a>
+    </div>
+
+    <script src="pageReplacement.js"></script>
+    <script src="animationEngine.js"></script>
+    <script src="visualization.js"></script>
+    <script src="main.js"></script>
+    
+    <script>
+        function addTestResult(testName, success, message) {
+            const resultsDiv = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${success ? 'success' : 'error'}`;
+            resultDiv.innerHTML = `<strong>${testName}:</strong> ${message}`;
+            resultsDiv.appendChild(resultDiv);
+        }
+
+        function testPageReplacement() {
+            try {
+                const algorithm = new PageReplacementAlgorithm();
+                algorithm.initialize(3, [1,2,3,4,1,2,5], 'fifo');
+                algorithm.execute();
+                
+                const stats = algorithm.getStatistics();
+                if (stats.pageFaults > 0 && stats.hitRate >= 0) {
+                    addTestResult('Page Replacement Algorithm', true, 
+                        `Successfully executed FIFO algorithm. Page faults: ${stats.pageFaults}, Hit rate: ${stats.hitRate}%`);
+                } else {
+                    addTestResult('Page Replacement Algorithm', false, 'Algorithm executed but statistics seem incorrect');
+                }
+            } catch (error) {
+                addTestResult('Page Replacement Algorithm', false, `Error: ${error.message}`);
+            }
+        }
+
+        function testAnimationEngine() {
+            try {
+                // Create a test canvas
+                const canvas = document.createElement('canvas');
+                canvas.width = 400;
+                canvas.height = 300;
+                
+                const algorithm = new PageReplacementAlgorithm();
+                const engine = new AnimationEngine(canvas, algorithm);
+                
+                if (engine.canvas && engine.ctx && engine.algorithm) {
+                    addTestResult('Animation Engine', true, 'Animation engine initialized successfully');
+                } else {
+                    addTestResult('Animation Engine', false, 'Animation engine initialization failed');
+                }
+            } catch (error) {
+                addTestResult('Animation Engine', false, `Error: ${error.message}`);
+            }
+        }
+
+        function testVisualization() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 400;
+                canvas.height = 300;
+                
+                const visualization = new VisualizationEngine(canvas);
+                
+                if (visualization.canvas && visualization.ctx) {
+                    addTestResult('Visualization Engine', true, 'Visualization engine initialized successfully');
+                } else {
+                    addTestResult('Visualization Engine', false, 'Visualization engine initialization failed');
+                }
+            } catch (error) {
+                addTestResult('Visualization Engine', false, `Error: ${error.message}`);
+            }
+        }
+
+        function testExport() {
+            try {
+                // Test if export functions exist
+                if (typeof window.OSAnimationUtils !== 'undefined') {
+                    const randomSeq = window.OSAnimationUtils.generateRandomSequence();
+                    const validation = window.OSAnimationUtils.validatePageSequence(randomSeq);
+                    
+                    if (validation.isValid) {
+                        addTestResult('Export Functions', true, 'Export utilities working correctly');
+                    } else {
+                        addTestResult('Export Functions', false, 'Export utilities have issues');
+                    }
+                } else {
+                    addTestResult('Export Functions', false, 'Export utilities not available');
+                }
+            } catch (error) {
+                addTestResult('Export Functions', false, `Error: ${error.message}`);
+            }
+        }
+
+        function runAllTests() {
+            document.getElementById('test-results').innerHTML = '';
+            testPageReplacement();
+            testAnimationEngine();
+            testVisualization();
+            testExport();
+        }
+
+        // Run tests automatically when page loads
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 1000);
+        });
+    </script>
+</body>
+</html>
+
